@@ -1,6 +1,9 @@
 export const COMMAND_INJECTION_LESSON_URL =
   "https://php-hub-rj.vercel.app/lessons/2026-11-27-php-command-injection-process-arrays";
 
+export const WPDB_PREPARE_LESSON_URL =
+  "https://php-hub-rj.vercel.app/lessons/2026-11-29-wordpress-wpdb-prepare-sql-injection";
+
 export const MAX_CODE_BYTES = 256 * 1024;
 
 export type FindingSeverity = "high" | "medium";
@@ -425,6 +428,173 @@ function isBareFunctionName(source: string, kinds: Kind[], nameStart: number): b
   return true;
 }
 
+const WPDB_SQL_METHODS = ["query", "get_results", "get_row", "get_var", "get_col"] as const;
+const REQUEST_SUPERGLOBALS = new Set(["_GET", "_POST", "_REQUEST", "_COOKIE"]);
+
+const WHY_WPDB_HIGH =
+  "Request input is built into the SQL string without $wpdb->prepare(), so an attacker can change the query (SQL injection). This is a heuristic pattern check, not a full static analyser.";
+const WHY_WPDB_DYNAMIC =
+  "The SQL string is built from variables, interpolation or concatenation without $wpdb->prepare(). If any part can come from users, it can be injected. This is a heuristic pattern check, not a full static analyser.";
+const WPDB_FIX =
+  "Wrap the SQL in $wpdb->prepare() and use placeholders instead of putting values in the string: %s for strings, %d for integers, %f for floats. Pass the values as separate arguments.";
+const WPDB_SAFE_EXAMPLE = `$rows = $wpdb->get_results(
+  $wpdb->prepare(
+    "SELECT ID, post_title FROM {$wpdb->posts} WHERE post_author = %d AND post_status = %s",
+    $_GET['author'],
+    'publish'
+  )
+);`;
+const WPDB_LESSON_LABEL = "$wpdb->prepare() SQL injection fix guide on PHP Hub";
+
+const WPDB_PREPARE_RE = /\$wpdb\s*->\s*prepare\s*\(/y;
+
+function startsWithWpdbPrepare(source: string, index: number): boolean {
+  WPDB_PREPARE_RE.lastIndex = index;
+  const match = WPDB_PREPARE_RE.exec(source);
+  return match !== null && match.index === index;
+}
+
+/** Spans covered by $wpdb->prepare(...) calls inside `span` (their contents are parameterised). */
+function prepareRanges(source: string, kinds: Kind[], span: Span): Span[] {
+  const ranges: Span[] = [];
+  for (let i = span.start; i < span.end; i += 1) {
+    if (kinds[i] !== "code" || source[i] !== "$" || !startsWithWpdbPrepare(source, i)) continue;
+    const paren = source.indexOf("(", i);
+    const call = extractCallArgs(source, kinds, paren);
+    const end = call ? call.close + 1 : span.end;
+    ranges.push({ start: i, end });
+    i = end - 1;
+  }
+  return ranges;
+}
+
+function lastCodeIndex(kinds: Kind[], source: string, from: number, to: number): number {
+  let i = to - 1;
+  while (i >= from && (kinds[i] === "comment" || (kinds[i] === "code" && /\s/.test(source[i]!)))) i -= 1;
+  return i;
+}
+
+function isPreparedBinding(source: string, kinds: Kind[], binding: Binding): boolean {
+  const eq = skipWsAndComments(kinds, source, binding.pos + binding.name.length + 1, 1);
+  const rhs = skipWsAndComments(kinds, source, eq + 1, 1);
+  return rhs < source.length && startsWithWpdbPrepare(source, rhs);
+}
+
+function latestBinding(bindings: Binding[], name: string, pos: number): Binding | null {
+  let found: Binding | null = null;
+  for (const binding of bindings) {
+    if (binding.name === name && binding.pos < pos) found = binding;
+  }
+  return found;
+}
+
+function classifyWpdbSql(
+  source: string,
+  kinds: Kind[],
+  span: Span,
+  bindings: Binding[],
+): "high" | "medium" | null {
+  const first = firstCodeIndex(kinds, source, span.start, span.end);
+  const last = lastCodeIndex(kinds, source, span.start, span.end);
+  if (first >= span.end || last < first) return null;
+
+  const prepared = prepareRanges(source, kinds, span);
+  if (prepared.some((range) => range.start === first && range.end === last + 1)) return null;
+  const inPrepare = (pos: number) => prepared.some((range) => pos >= range.start && pos < range.end);
+
+  if (findTaintSpans(source, kinds, span.start, span.end).some((hit) => !inPrepare(hit.start))) return "high";
+
+  let dynamic = false;
+  for (let i = span.start; i < span.end; i += 1) {
+    const kind = kinds[i];
+    if (kind !== "code" && kind !== "interp") continue;
+    if (inPrepare(i)) continue;
+    const c = source[i]!;
+
+    if (c === "$" && i + 1 < span.end && /[A-Za-z_]/.test(source[i + 1]!)) {
+      if (i > 0 && source[i - 1] === "\\") continue;
+      let end = i + 2;
+      while (end < span.end && (kinds[end] === "code" || kinds[end] === "interp") && isIdent(source[end]!)) end += 1;
+      const name = source.slice(i + 1, end);
+      const after = kind === "code" ? skipWsAndComments(kinds, source, end, 1) : end;
+      const arrow = source.slice(after, after + 2) === "->";
+      if (REQUEST_SUPERGLOBALS.has(name) || (name === "request" && arrow)) {
+        i = end - 1;
+        continue;
+      }
+      if (name === "wpdb" && arrow) {
+        // $wpdb->prefix / $wpdb->posts table names are fine; skip the property name too.
+        let prop = skipWsAndComments(kinds, source, after + 2, 1);
+        while (prop < span.end && isIdent(source[prop]!)) prop += 1;
+        i = prop - 1;
+        continue;
+      }
+      const binding = latestBinding(bindings, name, i);
+      if (binding && isPreparedBinding(source, kinds, binding)) {
+        i = end - 1;
+        continue;
+      }
+      if (binding && binding.status !== "clean") return "high";
+      dynamic = true;
+      i = end - 1;
+      continue;
+    }
+
+    if (kind === "code" && /[A-Za-z_]/.test(c) && canStartIdent(source, kinds, i)) {
+      let end = i + 1;
+      while (end < span.end && kinds[end] === "code" && isIdent(source[end]!)) end += 1;
+      const before = skipWsAndComments(kinds, source, i - 1, -1);
+      const member =
+        before >= 1 &&
+        ((source[before] === ">" && source[before - 1] === "-") || (source[before] === ":" && source[before - 1] === ":"));
+      if (!member) dynamic = true;
+      i = end - 1;
+    }
+  }
+  return dynamic ? "medium" : null;
+}
+
+function scanWpdbPrepare(source: string, kinds: Kind[]): CodeScanFinding[] {
+  const findings: CodeScanFinding[] = [];
+  const bindings = findAssignments(source, kinds);
+  const call = /\$wpdb\s*->\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(/g;
+  for (let match = call.exec(source); match; match = call.exec(source)) {
+    const idx = match.index;
+    const method = match[1]!.toLowerCase() as (typeof WPDB_SQL_METHODS)[number];
+    if (!WPDB_SQL_METHODS.includes(method)) continue;
+    if (kinds[idx] !== "code" || !canStartIdent(source, kinds, idx)) continue;
+    const paren = idx + match[0].length - 1;
+    if (kinds[paren] !== "code") continue;
+    const args = extractCallArgs(source, kinds, paren);
+    if (!args || args.args.length === 0) continue;
+    const severity = classifyWpdbSql(source, kinds, args.args[0]!, bindings);
+    if (!severity) continue;
+    const label = `$wpdb->${method}()`;
+    findings.push({
+      ruleId: "wpdb-prepare",
+      severity,
+      line: lineAt(source, idx),
+      snippet: snippetAt(source, idx),
+      title:
+        severity === "high"
+          ? `${label} uses request input without prepare()`
+          : `${label} builds SQL without prepare()`,
+      why: severity === "high" ? WHY_WPDB_HIGH : WHY_WPDB_DYNAMIC,
+      fix: WPDB_FIX,
+      safeExample: WPDB_SAFE_EXAMPLE,
+      lessonUrl: WPDB_PREPARE_LESSON_URL,
+      lessonLabel: WPDB_LESSON_LABEL,
+    });
+  }
+  return findings;
+}
+
+export const WPDB_PREPARE_RULE: CodeScanRule = {
+  id: "wpdb-prepare",
+  title: "WordPress $wpdb SQL injection",
+  scan: scanWpdbPrepare,
+};
+
 function classifySink(
   source: string,
   kinds: Kind[],
@@ -552,7 +722,7 @@ export const COMMAND_INJECTION_RULE: CodeScanRule = {
   scan: scanCommandInjection,
 };
 
-export const DEFAULT_CODE_SCAN_RULES: CodeScanRule[] = [COMMAND_INJECTION_RULE];
+export const DEFAULT_CODE_SCAN_RULES: CodeScanRule[] = [COMMAND_INJECTION_RULE, WPDB_PREPARE_RULE];
 
 export function scanPhpCode(source: string, rules: CodeScanRule[] = DEFAULT_CODE_SCAN_RULES): CodeScanReport {
   const kinds = classifyPhp(source);
