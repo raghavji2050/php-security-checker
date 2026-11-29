@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CodeScanner } from "@/components/code-scanner";
-import { COMMAND_INJECTION_LESSON_URL } from "@/lib/code-scan";
+import { COMMAND_INJECTION_LESSON_URL, WPDB_PREPARE_LESSON_URL } from "@/lib/code-scan";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -26,6 +26,17 @@ export default function CodeScanPage() {
         analyser, and the code never leaves your browser.{" "}
         <a className="text-primary underline" href={COMMAND_INJECTION_LESSON_URL}>
           Read the PHP Hub lesson
+        </a>
+        .
+      </p>
+      <p className="mt-3 max-w-2xl text-muted-foreground">
+        For WordPress, it also flags <code className="font-mono text-sm">$wpdb-&gt;query()</code>,{" "}
+        <code className="font-mono text-sm">get_results()</code>, <code className="font-mono text-sm">get_row()</code>,{" "}
+        <code className="font-mono text-sm">get_var()</code> and <code className="font-mono text-sm">get_col()</code>{" "}
+        when the SQL is built from variables or concatenation without{" "}
+        <code className="font-mono text-sm">$wpdb-&gt;prepare()</code> (high when request input is involved).{" "}
+        <a className="text-primary underline" href={WPDB_PREPARE_LESSON_URL}>
+          Read the $wpdb-&gt;prepare() lesson
         </a>
         .
       </p>

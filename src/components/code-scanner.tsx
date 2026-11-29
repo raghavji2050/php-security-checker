@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { COMMAND_INJECTION_LESSON_URL, MAX_CODE_BYTES, scanPhpCode } from "@/lib/code-scan";
+import { COMMAND_INJECTION_LESSON_URL, MAX_CODE_BYTES, WPDB_PREPARE_LESSON_URL, scanPhpCode } from "@/lib/code-scan";
 
 const SAMPLE = `<?php
 // Vulnerable: request input is passed to a shell function
@@ -12,6 +12,8 @@ $output = shell_exec($_GET['cmd']);
 system($_POST['cmd']);
 $cmd = request()->input('command');
 echo \`$cmd\`;
+// Vulnerable: WordPress SQL built from request input without $wpdb->prepare()
+$rows = $wpdb->get_results("SELECT * FROM {$wpdb->posts} WHERE post_author = " . $_GET['author']);
 `;
 
 export function CodeScanner() {
@@ -48,7 +50,7 @@ export function CodeScanner() {
             className="w-full rounded-md border border-border bg-background p-3 font-mono text-sm"
           />
           <div className="flex flex-wrap gap-2">
-            <Button type="button" onClick={() => run(code)} disabled={!code.trim()}>Scan for command injection</Button>
+            <Button type="button" onClick={() => run(code)} disabled={!code.trim()}>Scan code</Button>
             <Button
               type="button"
               variant="outline"
@@ -72,8 +74,8 @@ export function CodeScanner() {
           <CardHeader>
             <CardTitle>
               {report.findings.length === 0
-                ? "No command-injection patterns found"
-                : `${report.findings.length} command-injection finding${report.findings.length > 1 ? "s" : ""}`}
+                ? "No risky patterns found"
+                : `${report.findings.length} finding${report.findings.length > 1 ? "s" : ""}`}
             </CardTitle>
           </CardHeader>
           <CardContent className="grid gap-3 text-sm">
@@ -98,13 +100,21 @@ export function CodeScanner() {
               <p className="text-muted-foreground">
                 No exec / shell_exec / system / passthru / popen / proc_open / backtick use of request input was found.
                 Safe argument-array Process calls and escapeshellarg() wrappers are not flagged. This is still only a
-                pattern check.
+                pattern check. $wpdb query / get_results / get_row / get_var / get_col calls wrapped in $wpdb-&gt;prepare()
+                are not flagged either.
               </p>
             )}
             <p>
               Fix guide (escapeshellarg, or Symfony Process / Laravel Process with an argument array):{" "}
               <a className="text-primary underline" href={COMMAND_INJECTION_LESSON_URL} target="_blank" rel="noopener">
                 Command injection and process argument arrays on PHP Hub
+              </a>
+              .
+            </p>
+            <p>
+              WordPress SQL fix guide ($wpdb-&gt;prepare with %s / %d placeholders):{" "}
+              <a className="text-primary underline" href={WPDB_PREPARE_LESSON_URL} target="_blank" rel="noopener">
+                $wpdb-&gt;prepare() and SQL injection on PHP Hub
               </a>
               .
             </p>
