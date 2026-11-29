@@ -1,6 +1,8 @@
 export const COMMAND_INJECTION_LESSON_URL =
   "https://php-hub-rj.vercel.app/lessons/2026-11-27-php-command-injection-process-arrays";
 
+export const UNSERIALIZE_DOCS_URL = "https://www.php.net/manual/en/function.unserialize.php";
+
 export const MAX_CODE_BYTES = 256 * 1024;
 
 export type FindingSeverity = "high" | "medium";
@@ -453,6 +455,15 @@ function classifySink(
   return allCmd ? "medium" : "high";
 }
 
+type FindingGuide = Pick<CodeScanFinding, "fix" | "safeExample" | "lessonUrl" | "lessonLabel">;
+
+const COMMAND_GUIDE: FindingGuide = {
+  fix: FIX,
+  safeExample: SAFE_EXAMPLE,
+  lessonUrl: COMMAND_INJECTION_LESSON_URL,
+  lessonLabel: LESSON_LABEL,
+};
+
 function finding(
   source: string,
   ruleId: string,
@@ -460,6 +471,7 @@ function finding(
   pos: number,
   title: string,
   why: string,
+  guide: FindingGuide = COMMAND_GUIDE,
 ): CodeScanFinding {
   return {
     ruleId,
@@ -468,10 +480,7 @@ function finding(
     snippet: snippetAt(source, pos),
     title,
     why,
-    fix: FIX,
-    safeExample: SAFE_EXAMPLE,
-    lessonUrl: COMMAND_INJECTION_LESSON_URL,
-    lessonLabel: LESSON_LABEL,
+    ...guide,
   };
 }
 
@@ -552,7 +561,88 @@ export const COMMAND_INJECTION_RULE: CodeScanRule = {
   scan: scanCommandInjection,
 };
 
-export const DEFAULT_CODE_SCAN_RULES: CodeScanRule[] = [COMMAND_INJECTION_RULE];
+const WHY_UNSERIALIZE_HIGH =
+  "Request input reaches unserialize(), so an attacker can create objects of any loaded class and trigger magic methods such as __wakeup() or __destruct() (PHP object injection). This is a heuristic pattern check, not a full static analyser.";
+const WHY_UNSERIALIZE_ALLOWLIST =
+  "unserialize() limits classes with an allow-list, but untrusted serialized data can still abuse the allowed classes or exhaust memory. php.net advises never passing untrusted input to unserialize(). This is a heuristic pattern check, not a full static analyser.";
+
+const UNSERIALIZE_GUIDE: FindingGuide = {
+  fix: "Do not unserialize request input. Use json_decode() for data from users. If you must keep unserialize(), pass ['allowed_classes' => false] so no objects are created, and sign the data (for example with hash_hmac) before trusting it.",
+  safeExample: `$data = json_decode($request->input('payload'), true, 512, JSON_THROW_ON_ERROR);
+
+// If unserialize() must stay:
+$data = unserialize($payload, ['allowed_classes' => false]);`,
+  lessonUrl: UNSERIALIZE_DOCS_URL,
+  lessonLabel: "unserialize() security warning on php.net",
+};
+
+/** Returns "none" when the options argument sets allowed_classes => false, "list" for an allow-list, else "missing". */
+function allowedClassesMode(source: string, kinds: Kind[], span: Span | undefined): "none" | "list" | "missing" {
+  if (!span) return "missing";
+  const text = source
+    .slice(span.start, span.end)
+    .split("")
+    .filter((_, idx) => kinds[span.start + idx] !== "comment")
+    .join("");
+  const match = /["']allowed_classes["']\s*=>\s*([^,\]\)]+)/i.exec(text);
+  if (!match) return "missing";
+  const value = match[1]!.trim().toLowerCase();
+  if (value === "false") return "none";
+  if (value === "true") return "missing";
+  return "list";
+}
+
+function scanUnserialize(source: string, kinds: Kind[]): CodeScanFinding[] {
+  const findings: CodeScanFinding[] = [];
+  const bindings = findAssignments(source, kinds);
+  const lower = source.toLowerCase();
+  const fn = "unserialize";
+  let from = 0;
+  while (from < source.length) {
+    const idx = lower.indexOf(fn, from);
+    if (idx === -1) break;
+    from = idx + fn.length;
+    if (kinds[idx] !== "code") continue;
+    if (!canStartIdent(source, kinds, idx)) continue;
+    const nameEnd = idx + fn.length;
+    if (nameEnd < source.length && kinds[nameEnd] === "code" && isIdent(source[nameEnd]!)) continue;
+    if (!isBareFunctionName(source, kinds, idx)) continue;
+    const paren = skipWsAndComments(kinds, source, nameEnd, 1);
+    if (paren >= source.length || source[paren] !== "(" || kinds[paren] !== "code") continue;
+    const call = extractCallArgs(source, kinds, paren);
+    if (!call || call.args.length === 0) continue;
+    const first = call.args[0]!;
+    // Shell escaping does not make serialized data safe, so any request-derived value counts.
+    const tainted =
+      findTaintSpans(source, kinds, first.start, first.end).length > 0 ||
+      findVarUses(source, kinds, first.start, first.end, bindings).length > 0;
+    if (!tainted) continue;
+    const mode = allowedClassesMode(source, kinds, call.args[1]);
+    if (mode === "none") continue;
+    findings.push(
+      finding(
+        source,
+        "object-injection",
+        mode === "list" ? "medium" : "high",
+        idx,
+        mode === "list"
+          ? "unserialize() uses request input with an allowed_classes list"
+          : "unserialize() uses request input",
+        mode === "list" ? WHY_UNSERIALIZE_ALLOWLIST : WHY_UNSERIALIZE_HIGH,
+        UNSERIALIZE_GUIDE,
+      ),
+    );
+  }
+  return findings;
+}
+
+export const OBJECT_INJECTION_RULE: CodeScanRule = {
+  id: "object-injection",
+  title: "Object injection (unserialize)",
+  scan: scanUnserialize,
+};
+
+export const DEFAULT_CODE_SCAN_RULES: CodeScanRule[] = [COMMAND_INJECTION_RULE, OBJECT_INJECTION_RULE];
 
 export function scanPhpCode(source: string, rules: CodeScanRule[] = DEFAULT_CODE_SCAN_RULES): CodeScanReport {
   const kinds = classifyPhp(source);

@@ -158,3 +158,9 @@ Next new feature: Playwright (9/13). Do not rebuild the badge, homepage, Docker 
 ## 2026-11-24 — Dev dependency security: minimatch GHSA-g3hv-75wg-m249
 - Bumped transitive `typescript-eslint` / `@typescript-eslint/typescript-estree` 8.72.2 → 8.74.0 (lockfile only), which pulls `minimatch` 11.0.9 instead of the vulnerable 10.2.6 (advisory range >= 7.0.0, < 11.0.1, medium, ReDoS-style DoS via globparts amplification). Dev/lint-only dependency; no runtime change.
 - `npm audit`: 0 vulnerabilities. Lint, tsc, unit tests, build and local smoke (53/53) pass.
+
+## 2026-11-29 — /code-scan rule #2: unserialize() object injection
+- New `object-injection` rule in `src/lib/code-scan.ts`: flags `unserialize()` whose first argument comes from request input (`$_GET`, `$_POST`, `$_REQUEST`, `$_COOKIE`, `$request->input()`, `request()`), directly or through one tainted variable. Shell escaping does not count as safe here.
+- Not flagged when the call passes `['allowed_classes' => false]`; an allowed_classes list is medium; no option or `true` is high. Method calls (`$x->unserialize()`, `Foo::unserialize()`), comments and strings are ignored.
+- Fix guide: `json_decode()` for user data, or `allowed_classes => false` plus an HMAC signature; links to the official php.net unserialize() warning. Still a heuristic pattern check, runs only in the browser.
+- 9 new unit tests; sample code and result wording on `/code-scan` updated. Pages, nav, sitemap and smoke unchanged, so this PR does not overlap the other open PRs except this log.

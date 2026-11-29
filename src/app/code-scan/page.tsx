@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { CodeScanner } from "@/components/code-scanner";
-import { COMMAND_INJECTION_LESSON_URL } from "@/lib/code-scan";
+import { COMMAND_INJECTION_LESSON_URL, UNSERIALIZE_DOCS_URL } from "@/lib/code-scan";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "PHP command-injection check",
   description:
-    "Paste PHP to flag exec, shell_exec, system, passthru, popen, proc_open and backticks when they use request input. Runs in your browser.",
+    "Paste PHP to flag exec, shell_exec, system, passthru, popen, proc_open, backticks and unserialize() when they use request input. Runs in your browser.",
   alternates: { canonical: new URL("/code-scan", SITE_URL).toString() },
 };
 
@@ -28,6 +28,15 @@ export default function CodeScanPage() {
           Read the PHP Hub lesson
         </a>
         .
+      </p>
+      <p className="mt-3 max-w-2xl text-muted-foreground">
+        It also flags <code className="font-mono text-sm">unserialize()</code> fed by request input (PHP object
+        injection) unless the call passes <code className="font-mono text-sm">{"['allowed_classes' => false]"}</code>.
+        Prefer <code className="font-mono text-sm">json_decode()</code> for user data, as the{" "}
+        <a className="text-primary underline" href={UNSERIALIZE_DOCS_URL}>
+          php.net unserialize() warning
+        </a>{" "}
+        advises.
       </p>
       <CodeScanner />
     </main>
