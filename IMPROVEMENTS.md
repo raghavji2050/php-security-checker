@@ -163,4 +163,4 @@ Next new feature: Playwright (9/13). Do not rebuild the badge, homepage, Docker 
 - New `object-injection` rule in `src/lib/code-scan.ts`: flags `unserialize()` whose first argument comes from request input (`$_GET`, `$_POST`, `$_REQUEST`, `$_COOKIE`, `$request->input()`, `request()`), directly or through one tainted variable. Shell escaping does not count as safe here.
 - Not flagged when the call passes `['allowed_classes' => false]`; an allowed_classes list is medium; no option or `true` is high. Method calls (`$x->unserialize()`, `Foo::unserialize()`), comments and strings are ignored.
 - Fix guide: `json_decode()` for user data, or `allowed_classes => false` plus an HMAC signature; links to the official php.net unserialize() warning. Still a heuristic pattern check, runs only in the browser.
-- 9 new unit tests; sample code and result wording on `/code-scan` updated. Pages, nav, sitemap and smoke unchanged, so this PR does not overlap the other open PRs except this log.
+- 10 new unit test cases; sample code and result wording on `/code-scan` updated. Pages, nav, sitemap and smoke unchanged, so this PR does not overlap the other open PRs except this log.
