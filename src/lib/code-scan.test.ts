@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   COMMAND_INJECTION_LESSON_URL,
+  UNSERIALIZE_DOCS_URL,
   scanPhpCode,
   type CodeScanFinding,
 } from "./code-scan";
@@ -123,5 +124,53 @@ $process->run();
 
   it("does not flag a two-hop variable (heuristic, not a full analyser)", () => {
     expect(findings(`$a = $_GET['cmd'];\n$b = $a;\nexec($b);`)).toHaveLength(0);
+  });
+});
+
+describe("object-injection rule (unserialize)", () => {
+  it.each([
+    ["$_GET", "unserialize($_GET['data']);"],
+    ["$_POST", "unserialize($_POST['data']);"],
+    ["$_COOKIE", "unserialize($_COOKIE['cart']);"],
+    ["$request->input()", "unserialize($request->input('payload'));"],
+    ["request()", "unserialize(request('payload'));"],
+  ])("flags unserialize() with %s", (_label, code) => {
+    const result = findings(code);
+    expect(result).toHaveLength(1);
+    expect(result[0]?.ruleId).toBe("object-injection");
+    expect(result[0]?.severity).toBe("high");
+    expect(result[0]?.title).toBe("unserialize() uses request input");
+    expect(result[0]?.lessonUrl).toBe(UNSERIALIZE_DOCS_URL);
+    expect(result[0]?.fix).toMatch(/json_decode/);
+    expect(result[0]?.safeExample).toContain("'allowed_classes' => false");
+  });
+
+  it("flags a one-hop tainted variable, even if shell-escaped", () => {
+    expect(findings(`$raw = $_COOKIE['cart'];\n$cart = unserialize($raw);`)[0]?.line).toBe(2);
+    expect(findings(`$raw = escapeshellarg($_GET['x']);\nunserialize($raw);`)).toHaveLength(1);
+  });
+
+  it("does not flag allowed_classes => false", () => {
+    expect(findings("unserialize($_GET['d'], ['allowed_classes' => false]);")).toHaveLength(0);
+    expect(findings(`unserialize($_GET['d'], array("allowed_classes" => FALSE));`)).toHaveLength(0);
+  });
+
+  it("flags an allowed_classes list at medium and allowed_classes => true at high", () => {
+    const list = findings("unserialize($_POST['d'], ['allowed_classes' => [Cart::class]]);");
+    expect(list).toHaveLength(1);
+    expect(list[0]?.severity).toBe("medium");
+    expect(list[0]?.title).toMatch(/allowed_classes list/);
+    expect(findings("unserialize($_POST['d'], ['allowed_classes' => true]);")[0]?.severity).toBe("high");
+  });
+
+  it("ignores constants, comments, strings and method calls", () => {
+    expect(findings(`unserialize('a:0:{}');\n// unserialize($_GET['x'])\n$s = 'unserialize($_GET[1])';`)).toHaveLength(0);
+    expect(findings(`$serializer->unserialize($_GET['x']);\nFoo::unserialize($_GET['x']);`)).toHaveLength(0);
+    expect(findings(`function unserialize_safe($x) {}\nmy_unserialize($_GET['x']);`)).toHaveLength(0);
+  });
+
+  it("reports command and object injection together in line order", () => {
+    const result = findings(`exec($_GET['c']);\n$o = unserialize($_GET['o']);`);
+    expect(result.map((item) => item.ruleId)).toEqual(["command-injection", "object-injection"]);
   });
 });

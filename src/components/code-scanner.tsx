@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { COMMAND_INJECTION_LESSON_URL, MAX_CODE_BYTES, scanPhpCode } from "@/lib/code-scan";
+import { COMMAND_INJECTION_LESSON_URL, MAX_CODE_BYTES, UNSERIALIZE_DOCS_URL, scanPhpCode } from "@/lib/code-scan";
 
 const SAMPLE = `<?php
 // Vulnerable: request input is passed to a shell function
@@ -12,6 +12,8 @@ $output = shell_exec($_GET['cmd']);
 system($_POST['cmd']);
 $cmd = request()->input('command');
 echo \`$cmd\`;
+// Vulnerable: request input is unserialized (object injection)
+$cart = unserialize($_COOKIE['cart']);
 `;
 
 export function CodeScanner() {
@@ -48,7 +50,7 @@ export function CodeScanner() {
             className="w-full rounded-md border border-border bg-background p-3 font-mono text-sm"
           />
           <div className="flex flex-wrap gap-2">
-            <Button type="button" onClick={() => run(code)} disabled={!code.trim()}>Scan for command injection</Button>
+            <Button type="button" onClick={() => run(code)} disabled={!code.trim()}>Scan code</Button>
             <Button
               type="button"
               variant="outline"
@@ -72,8 +74,8 @@ export function CodeScanner() {
           <CardHeader>
             <CardTitle>
               {report.findings.length === 0
-                ? "No command-injection patterns found"
-                : `${report.findings.length} command-injection finding${report.findings.length > 1 ? "s" : ""}`}
+                ? "No risky patterns found"
+                : `${report.findings.length} finding${report.findings.length > 1 ? "s" : ""}`}
             </CardTitle>
           </CardHeader>
           <CardContent className="grid gap-3 text-sm">
@@ -96,9 +98,9 @@ export function CodeScanner() {
             ))}
             {report.findings.length === 0 && (
               <p className="text-muted-foreground">
-                No exec / shell_exec / system / passthru / popen / proc_open / backtick use of request input was found.
-                Safe argument-array Process calls and escapeshellarg() wrappers are not flagged. This is still only a
-                pattern check.
+                No exec / shell_exec / system / passthru / popen / proc_open / backtick or unserialize() use of request
+                input was found. Safe argument-array Process calls, escapeshellarg() wrappers and unserialize() with
+                allowed_classes =&gt; false are not flagged. This is still only a pattern check.
               </p>
             )}
             <p>
@@ -106,7 +108,11 @@ export function CodeScanner() {
               <a className="text-primary underline" href={COMMAND_INJECTION_LESSON_URL} target="_blank" rel="noopener">
                 Command injection and process argument arrays on PHP Hub
               </a>
-              .
+              . Object injection: use json_decode(), or unserialize() with allowed_classes =&gt; false (
+              <a className="text-primary underline" href={UNSERIALIZE_DOCS_URL} target="_blank" rel="noopener">
+                php.net unserialize() warning
+              </a>
+              ).
             </p>
           </CardContent>
         </Card>
