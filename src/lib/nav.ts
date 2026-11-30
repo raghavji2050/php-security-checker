@@ -15,6 +15,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/", label: "Check a version" },
       { href: "/php-v", label: "Paste php -v" },
       { href: "/php-versions", label: "Support timeline" },
+      { href: "/php-8.6", label: "PHP 8.6 status" },
       { href: "/versions", label: "Branch table" },
       { href: "/changes", label: "What changed" },
     ],

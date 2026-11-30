@@ -146,6 +146,11 @@ Next new feature: Playwright (9/13). Do not rebuild the badge, homepage, Docker 
 - Invalid ids return 400; unknown ids a neutral card with 404; data outages a neutral card (short cache) so previews never break. Rate limited like the badge API.
 - `src/lib/cve-og.ts` with unit tests; smoke checks added for a valid and an invalid id.
 
+## 2026-11-30 — PHP 8.6 status page (`/php-8.6`, queued idea)
+- php.net's releases JSON lists PHP 8.6.0 as released on 19 Nov 2026 (checked 30 Nov 2026), so the queued GA page is now built.
+- New `/php-8.6` page, all from the existing php.net branch catalog: release date, latest 8.6 patch (links to `/check/{version}`), active and security support end dates with days left, and a table of how much security support each recent older branch gains by moving to 8.6. Links to the official php.net migration guide and release announcement; no php.net text copied. If php.net ever stops listing a stable 8.6 release, the page says so instead of guessing.
+- New `src/lib/branch-release.ts` with unit tests (synthetic fixtures). Added to Version nav, sitemap, llms.txt and the smoke checks.
+
 ## Ideas queue (not done yet)
 
 - ~~CI linting: GitHub Actions for lint, typecheck, test, build~~ Done 2026-10-25 (Raghav added `ci.yml`).
