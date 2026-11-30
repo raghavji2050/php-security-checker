@@ -13,6 +13,7 @@ const PAGES = [
   "/how-it-works",
   "/versions",
   "/php-versions",
+  "/php-8.6",
   "/php-v",
   "/changes",
   "/composer",

@@ -105,7 +105,7 @@ Sources checked 8 Nov 2026 (IST). No code changed. Compared with the 1 Nov 2026 
 ### 2026-11-09 — Evening update ideas
 - ~~**Featured /cve pages for CVE-2026-109618 and CVE-2026-109619 (PHP2Shell) from NVD data** — captures the biggest PHP search spike with official data.~~ Done 2026-11-12
 - ~~**Symfony "Copy as Markdown" and badge for /symfony reports** — shareable results for Symfony teams, reuses existing badge code.~~ Done 2026-11-12 (`/api/symfony/badge`)
-- **PHP 8.6.0 GA (19 Nov) readiness page using php.net data** — launch-week traffic, labelled clearly until GA.
+- ~~**PHP 8.6.0 GA (19 Nov) readiness page using php.net data** — launch-week traffic, labelled clearly until GA.~~ Done 2026-11-30 (`/php-8.6`; php.net lists 8.6.0 released 19 Nov 2026)
 
 ### 2026-11-10 — Evening update ideas
 - ~~**"Is my PHP patched?" copy-paste `php -v` parser (paste full `php -v` output, extract version + distro suffix)** — users paste what they have instead of hand-typing a version.~~ Done 2026-11-12 (`/php-v`)
