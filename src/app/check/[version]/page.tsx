@@ -3,12 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cacheLife } from "next/cache";
 import { Suspense } from "react";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { CopyMarkdownButton } from "@/components/copy-markdown-button";
 import { FaqSection } from "@/components/faq-section";
 import { ResultsDashboard } from "@/components/results-dashboard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { checkVersion } from "@/lib/check";
 import { DataUnavailableError } from "@/lib/dataset";
+import { checkCrumbs } from "@/lib/breadcrumbs";
 import { badgeSnippets } from "@/lib/github-action";
 import { versionFaq } from "@/lib/page-faq";
 import { SITE_URL } from "@/lib/site";
@@ -96,6 +98,7 @@ async function Report({ params }: Params) {
 
   return (
     <main className="mx-auto w-full min-w-0 max-w-6xl px-4 py-10">
+      <Breadcrumbs items={checkCrumbs(version.raw)} />
       <p className="text-sm font-medium uppercase tracking-[0.18em] text-primary">Version report</p>
       <h1 className="mt-2 text-4xl font-semibold tracking-tight">PHP {version.raw} security check</h1>
       {loaded.ok ? (

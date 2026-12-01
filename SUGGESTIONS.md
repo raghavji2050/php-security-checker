@@ -114,10 +114,15 @@ Sources checked 8 Nov 2026 (IST). No code changed. Compared with the 1 Nov 2026 
 
 ### 2026-11-11 — Evening update ideas
 - ~~**"What changed" diff page between two PHP patch versions (php.net ChangeLog data)** — shows which fixes you get by upgrading, a strong reason to upgrade.~~ Done 2026-11-12 (`/changes`, security IDs only)
-- **Laravel version support checker (laravel.com release policy + Packagist advisories)** — same hub pattern as Symfony, covers his main stack.
+- ~~**Laravel version support checker (laravel.com release policy + Packagist advisories)** — same hub pattern as Symfony, covers his main stack.~~ Already shipped (`/laravel`)
 - ~~**JSON-LD FAQ schema on /check and /php-versions pages** — helps Google/AI answer engines quote the site.~~ Done 2026-11-12
 
 ### 2026-11-12 — Evening update ideas
 - **Embeddable "PHP support status" widget (small iframe/SVG for blogs and hosting docs)** — every embed is a backlink and a returning-visitor source, using php.net data only.
 - **Dynamic OG share images per /cve/{id} (severity, KEV/EPSS, fixed versions via next/og)** — CVE links look better on X/LinkedIn/Slack, so click-through goes up.
 - **Open data JSON at /data/php-cves.json (NVD-attributed, cached, with update time)** — devs and bloggers can use it and cite the site, which earns links.
+
+### 2026-11-30 — Evening update ideas
+- **Free remote MCP endpoint (`/api/mcp`) with `check_php_version` and `lookup_php_cve` tools, reusing the existing API data** — AI coding agents (Cursor, Claude, Codex) can query the checker directly, so the site becomes a cited source in AI answers.
+- **Local dev stack mapper (XAMPP / Laragon / MAMP release → bundled PHP version → `/check`), from the vendors' own release notes** — many students and freelancers only know their XAMPP version, so this gives them a one-click answer.
+- ~~**BreadcrumbList JSON-LD on `/check/{version}`, `/cve/{id}` and branch pages** — free Google rich-result breadcrumbs, so search listings look cleaner and get more clicks.~~ Done 2026-12-01 (`/check/{version}` and `/cve/{id}`, with a visible trail; there are no separate branch pages)

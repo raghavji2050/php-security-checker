@@ -146,6 +146,11 @@ Next new feature: Playwright (9/13). Do not rebuild the badge, homepage, Docker 
 - Invalid ids return 400; unknown ids a neutral card with 404; data outages a neutral card (short cache) so previews never break. Rate limited like the badge API.
 - `src/lib/cve-og.ts` with unit tests; smoke checks added for a valid and an invalid id.
 
+## 2026-12-01 — BreadcrumbList JSON-LD + visible breadcrumbs (queued idea)
+- `/check/{version}` (Home / PHP versions / PHP x.y.z) and `/cve/{id}` (Home / PHP CVEs / CVE-…) now carry schema.org `BreadcrumbList` JSON-LD and a matching visible `nav[aria-label="Breadcrumb"]` trail (`src/lib/breadcrumbs.ts`, `src/components/breadcrumbs.tsx`). Google can show breadcrumbs instead of a raw URL in results; visitors get one-click links back to the hub pages.
+- No new data source. JSON-LD goes through the existing `jsonLdString` escaper. Unit tests in `src/lib/breadcrumbs.test.ts`; smoke checks `/check/8.1.12` contains `BreadcrumbList`.
+- There are no separate branch pages, so the "branch pages" part of the idea does not apply.
+
 ## Ideas queue (not done yet)
 
 - ~~CI linting: GitHub Actions for lint, typecheck, test, build~~ Done 2026-10-25 (Raghav added `ci.yml`).
