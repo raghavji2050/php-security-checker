@@ -36,6 +36,7 @@ const checks = [
   { path: "/code-scan", status: 200, contains: "PHP command-injection check" },
   { path: "/.well-known/security.txt", status: 200, contains: "Contact:" },
   { path: "/8.1.12", status: 308, location: "/check/8.1.12" },
+  { path: "/check/8.1.12", status: 200, contains: "BreadcrumbList" },
   { path: "/api/badge?v=nope", status: 400, contains: "invalid version" },
   { path: "/api/symfony/badge?v=nope", status: 400, contains: "invalid version" },
   { path: "/api/laravel", status: 400, json: (b) => b.code === "missing_version" },

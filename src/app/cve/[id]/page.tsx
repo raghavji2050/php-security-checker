@@ -3,9 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cacheLife } from "next/cache";
 import { Suspense } from "react";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cveCrumbs } from "@/lib/breadcrumbs";
 import { toExplorerRow, type ExplorerRow } from "@/lib/cve-explorer";
 import { cveOgPath } from "@/lib/cve-og";
 import { cveFaq, fixRows, isAffected, normalizeCveId, pickRanges, type FixRow, type RangeSource } from "@/lib/cve-page";
@@ -141,6 +143,7 @@ async function Content({ params, searchParams }: { params: Params; searchParams:
   return (
     <article>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
+      <Breadcrumbs items={cveCrumbs(id)} />
       <p className="text-sm font-medium uppercase tracking-[0.18em] text-primary">Am I affected?</p>
       <h1 className="mt-2 font-mono text-4xl font-semibold tracking-tight">{id}</h1>
       <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
