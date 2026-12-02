@@ -121,3 +121,11 @@ Sources checked 8 Nov 2026 (IST). No code changed. Compared with the 1 Nov 2026 
 - **Embeddable "PHP support status" widget (small iframe/SVG for blogs and hosting docs)** — every embed is a backlink and a returning-visitor source, using php.net data only.
 - **Dynamic OG share images per /cve/{id} (severity, KEV/EPSS, fixed versions via next/og)** — CVE links look better on X/LinkedIn/Slack, so click-through goes up.
 - **Open data JSON at /data/php-cves.json (NVD-attributed, cached, with update time)** — devs and bloggers can use it and cite the site, which earns links.
+
+### 2026-12-01 — Evening update ideas
+- **`composer audit --format=json` paste viewer (output parsed in the browser, advisories sorted by severity, a copy-paste `composer update vendor/pkg --with-dependencies` command per package)** — devs already run `composer audit`, and this turns its raw JSON into a fix list ranked by priority, with no new data source.
+- **Short explainer pages `/learn/cvss`, `/learn/cisa-kev`, `/learn/php-eol` with DefinedTerm + FAQ JSON-LD, linked from the badges on /cve and /check** — answer engines and Google can quote clear definitions, and new devs see what "KEV" or "EOL" means right where it shows up.
+- **Packagist "abandoned" flag in the `/composer` lock scanner (from the official Packagist API `abandoned` field, showing the suggested replacement)** — abandoned packages never get security fixes, so this catches risk that a CVE-only scan misses.
+
+### 2026-12-02
+- ~~**Free remote MCP endpoint (`/api/mcp`) with `check_php_version` and `lookup_php_cve` tools**~~ Done 2026-12-02

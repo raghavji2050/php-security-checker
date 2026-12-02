@@ -48,6 +48,7 @@ export function buildLlmsTxt(): string {
     "## API",
     "",
     `- [GET /api/check?v={version}](${url("/api/check?v=8.1.12")}): JSON report for one version. CORS enabled for GET. Errors are JSON with \`code\` (missing_version, invalid_version, rate_limited, data_unavailable, internal_error) and a matching HTTP status.`,
+    `- [POST /api/mcp](${url("/api/mcp")}): free remote MCP server (Streamable HTTP, stateless JSON-RPC, no auth) with read-only tools check_php_version and lookup_php_cve for AI coding agents.`,
     `- [GET /api/health](${url("/api/health")}): app status and data freshness (NVD, php.net, ChangeLog, GitHub advisories).`,
     `- [POST /api/composer-advisories](${url("/api/composer-advisories")}): JSON body { "packages": { "vendor/pkg": "1.2.3" } }; returns Packagist advisories matching those versions.`,
     `- [GET /api/laravel?v=11.31.0](${url("/api/laravel?v=11.31.0")}): Laravel support table plus Packagist advisories for laravel/framework.`,

@@ -158,3 +158,9 @@ Next new feature: Playwright (9/13). Do not rebuild the badge, homepage, Docker 
 ## 2026-11-24 — Dev dependency security: minimatch GHSA-g3hv-75wg-m249
 - Bumped transitive `typescript-eslint` / `@typescript-eslint/typescript-estree` 8.72.2 → 8.74.0 (lockfile only), which pulls `minimatch` 11.0.9 instead of the vulnerable 10.2.6 (advisory range >= 7.0.0, < 11.0.1, medium, ReDoS-style DoS via globparts amplification). Dev/lint-only dependency; no runtime change.
 - `npm audit`: 0 vulnerabilities. Lint, tsc, unit tests, build and local smoke (53/53) pass.
+
+## 2026-12-02 — Free remote MCP endpoint (`/api/mcp`)
+- `POST /api/mcp`: stateless MCP server over Streamable HTTP (JSON-RPC 2.0, one JSON response per request, no sessions, no SSE, no auth). Supports `initialize` (protocol 2025-06-18, 2025-03-26, 2024-11-05), `ping`, `tools/list`, `tools/call`; notifications get 202; `GET` returns 405 as the spec allows.
+- Read-only tools reuse existing data only (php.net, NVD, GitHub advisories): `check_php_version` (summary of the `/api/check` report, findings capped at 25) and `lookup_php_cve` (description, CVSS, fix rows via `pickRanges`/`fixRows`, optional affected answer via `isAffected`). Data outages return a tool error with `unable_to_verify`.
+- Hardening: 16 KB body cap, batches refused, per-IP rate limit (30 per 5 min), CORS with MCP headers.
+- `src/lib/mcp.ts` + `src/lib/mcp.test.ts` (10 tests), README section with a `.cursor/mcp.json` example, `/llms.txt` entry, smoke check for the 405.
