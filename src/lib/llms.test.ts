@@ -8,6 +8,7 @@ describe("llms.txt and FAQ structured data", () => {
     expect(text.startsWith("# PHP Security Checker\n")).toBe(true);
     expect(text).toContain("/check/8.1.12");
     expect(text).toContain("/api/check?v=8.1.12");
+    expect(text).toContain("/api/mcp");
     expect(text).toContain("/openapi.json");
     expect(text).toContain("/composer");
     expect(text).toContain("/news");

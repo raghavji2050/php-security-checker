@@ -88,6 +88,13 @@ Full spec: [`/openapi.json`](https://php-security-checker.vercel.app/openapi.jso
 | `POST /api/headers` | Response-header review for one public URL. Private and metadata targets are refused. |
 | `POST /api/extensions` | `php -m` names classified against the PHP manual list and NVD description phrases. |
 | `GET /api/badge?v=8.3.12` | SVG status badge using the same version check. |
+| `POST /api/mcp` | Remote MCP server for AI agents (Streamable HTTP, stateless JSON-RPC 2.0, no auth). Read-only tools: `check_php_version` and `lookup_php_cve`. `GET` returns 405. |
+
+To use it from Cursor, Claude Code or another MCP client, add a remote server with the URL `https://php-security-checker.vercel.app/api/mcp`, for example in `.cursor/mcp.json`:
+
+```json
+{ "mcpServers": { "php-security-checker": { "url": "https://php-security-checker.vercel.app/api/mcp" } } }
+```
 
 Versions must be `MAJOR.MINOR.PATCH`; `8.1` is rejected. Errors are JSON with a `code`:
 

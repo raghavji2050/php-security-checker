@@ -62,6 +62,7 @@ const checks = [
   { path: "/api/og/cve/CVE-2024-4577", status: 200 },
   { path: "/api/og/cve/not-a-cve", status: 400 },
   { path: "/api/check", status: 400, json: (b) => b.code === "missing_version" },
+  { path: "/api/mcp", status: 405, json: (b) => b.code === "method_not_allowed" },
   { path: "/api/check?v=8.1", status: 400, json: (b) => b.code === "invalid_version" },
   { path: "/api/health", status: 200, json: (b) => (b.status === "ok" || b.status === "degraded") && Array.isArray(b.sources) },
   // Unknown IDs render the not-found page inside the streamed response (soft 404, noindex), like /check/{bad}.
