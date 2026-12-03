@@ -158,3 +158,8 @@ Next new feature: Playwright (9/13). Do not rebuild the badge, homepage, Docker 
 ## 2026-11-24 — Dev dependency security: minimatch GHSA-g3hv-75wg-m249
 - Bumped transitive `typescript-eslint` / `@typescript-eslint/typescript-estree` 8.72.2 → 8.74.0 (lockfile only), which pulls `minimatch` 11.0.9 instead of the vulnerable 10.2.6 (advisory range >= 7.0.0, < 11.0.1, medium, ReDoS-style DoS via globparts amplification). Dev/lint-only dependency; no runtime change.
 - `npm audit`: 0 vulnerabilities. Lint, tsc, unit tests, build and local smoke (53/53) pass.
+
+## 2026-12-03 — composer audit JSON viewer (/composer/audit)
+- New client-side page: paste `composer audit --format=json` output and get packages ranked by worst advisory severity, ignored advisories shown separately, abandoned packages with Packagist's suggested replacement, and a copy-paste `composer update vendor/pkg --with-dependencies` command per package (plus "copy all").
+- Parser `src/lib/composer-audit.ts` follows Composer's own JSON keys (`advisories`, `ignored-advisories`, `abandoned`), tolerates warnings before the JSON, drops non-http links and rejects package names outside Composer's name pattern so copied commands stay shell-safe. Nothing is uploaded and no data is fetched; the example button uses clearly labelled demo packages.
+- Added to nav, sitemap, llms.txt and smoke. 12 new unit tests (368 total pass) and 2 Playwright e2e tests; lint and build pass.

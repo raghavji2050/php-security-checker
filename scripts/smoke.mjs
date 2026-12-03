@@ -20,6 +20,7 @@ const checks = [
   { path: "/news", status: 200, contains: "PHP security news" },
   { path: "/composer", status: 200, contains: "composer.lock scanner" },
   { path: "/composer/php-constraint", status: 200, contains: "require.php constraint checker" },
+  { path: "/composer/audit", status: 200, contains: "composer audit JSON viewer" },
   { path: "/php-ini", status: 200, contains: "php.ini audit" },
   { path: "/audit", status: 200, contains: "Server audit summary" },
   { path: "/extensions", status: 200, contains: "PHP extension checker" },
