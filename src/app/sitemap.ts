@@ -27,6 +27,7 @@ const PAGES = [
   "/docker",
   "/password-hashing",
   "/code-scan",
+  "/npm-audit",
   "/widget",
   "/github-action",
   "/about",

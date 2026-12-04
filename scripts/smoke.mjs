@@ -34,6 +34,7 @@ const checks = [
   { path: "/api/widget/php-status", status: 200, contains: "PHP support status" },
   { path: "/docker", status: 200, contains: "Docker / PHP image check" },
   { path: "/code-scan", status: 200, contains: "PHP command-injection check" },
+  { path: "/npm-audit", status: 200, contains: "npm audit JSON viewer" },
   { path: "/.well-known/security.txt", status: 200, contains: "Contact:" },
   { path: "/8.1.12", status: 308, location: "/check/8.1.12" },
   { path: "/api/badge?v=nope", status: 400, contains: "invalid version" },

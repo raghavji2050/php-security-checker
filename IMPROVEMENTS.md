@@ -146,6 +146,11 @@ Next new feature: Playwright (9/13). Do not rebuild the badge, homepage, Docker 
 - Invalid ids return 400; unknown ids a neutral card with 404; data outages a neutral card (short cache) so previews never break. Rate limited like the badge API.
 - `src/lib/cve-og.ts` with unit tests; smoke checks added for a valid and an invalid id.
 
+## 2026-12-04 — npm audit JSON viewer (`/npm-audit`, queued idea)
+- New `/npm-audit` page: paste `npm audit --json` output (npm 7+, auditReportVersion 2). Parsed only in the browser; nothing is uploaded or fetched.
+- `src/lib/npm-audit.ts` (with tests) ranks vulnerable packages by severity, marks direct vs transitive and "vulnerable through" parents, flags major-version fixes, and builds `npm install name@version` / `npm audit fix` commands. Package names and versions are validated before they go into a command, and advisory links must be http(s). Old npm 6 format gets a clear error.
+- Example button uses clearly labelled demo packages, not real advisories. Added to Tools nav, sitemap and llms.txt; smoke check and Playwright e2e test added. Independent of the open composer audit PR (#62).
+
 ## Ideas queue (not done yet)
 
 - ~~CI linting: GitHub Actions for lint, typecheck, test, build~~ Done 2026-10-25 (Raghav added `ci.yml`).
