@@ -121,3 +121,8 @@ Sources checked 8 Nov 2026 (IST). No code changed. Compared with the 1 Nov 2026 
 - **Embeddable "PHP support status" widget (small iframe/SVG for blogs and hosting docs)** — every embed is a backlink and a returning-visitor source, using php.net data only.
 - **Dynamic OG share images per /cve/{id} (severity, KEV/EPSS, fixed versions via next/og)** — CVE links look better on X/LinkedIn/Slack, so click-through goes up.
 - **Open data JSON at /data/php-cves.json (NVD-attributed, cached, with update time)** — devs and bloggers can use it and cite the site, which earns links.
+
+### 2026-12-03 — Evening update ideas
+- **SARIF export on /composer/audit (convert pasted `composer audit` JSON to SARIF for GitHub code scanning upload)** — advisories show up in the repo's Security tab, built only from the pasted output.
+- ~~**`npm audit --json` paste viewer (same ranked list + `npm install pkg@fixed` commands)** — covers Next.js/MERN users of PHP projects with a JS frontend, using npm's own JSON output, nothing fetched.~~ Done 2026-12-04 (`/npm-audit`)
+- **Shareable /composer/audit result link via URL hash (data stays in the `#fragment`, never sent to the server)** — a teammate opens the same ranked fix list without anything being uploaded.
