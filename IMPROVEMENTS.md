@@ -158,3 +158,8 @@ Next new feature: Playwright (9/13). Do not rebuild the badge, homepage, Docker 
 ## 2026-11-24 — Dev dependency security: minimatch GHSA-g3hv-75wg-m249
 - Bumped transitive `typescript-eslint` / `@typescript-eslint/typescript-estree` 8.72.2 → 8.74.0 (lockfile only), which pulls `minimatch` 11.0.9 instead of the vulnerable 10.2.6 (advisory range >= 7.0.0, < 11.0.1, medium, ReDoS-style DoS via globparts amplification). Dev/lint-only dependency; no runtime change.
 - `npm audit`: 0 vulnerabilities. Lint, tsc, unit tests, build and local smoke (53/53) pass.
+
+## 2026-12-05 — package.json engines.node range checker (`/node-engines`)
+- New page: paste the `engines.node` range (or a package.json snippet) and see which Node.js release lines it allows, each line's status (Current / Active LTS / Maintenance / End of life) and EOL date, with a warning and suggested floor when an end-of-life line is allowed.
+- Data: official Node.js Release working group `schedule.json` (cached 12h, stale allowed). Ranges follow npm semver rules (partial versions are X-ranges).
+- `src/lib/node-engines.ts` + 23 unit tests; nav, sitemap and smoke updated.
