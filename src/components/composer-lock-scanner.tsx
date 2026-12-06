@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { CopyMarkdownButton } from "@/components/copy-markdown-button";
 import { Button } from "@/components/ui/button";
 import { composerReportMarkdown } from "@/lib/markdown-report";
+import { composerLockToCycloneDx } from "@/lib/sbom";
 import { SITE_URL } from "@/lib/site";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -47,6 +48,28 @@ function severityVariant(severity: string | null): "danger" | "warning" | "secon
   if (s === "medium" || s === "moderate") return "warning";
   if (s === "low") return "secondary";
   return "secondary";
+}
+
+function downloadSbom(parsed: Extract<ParseLockResult, { ok: true }>) {
+  const uuid =
+    typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : "00000000-0000-4000-8000-000000000000";
+  const bom = composerLockToCycloneDx(parsed.packages, {
+    serialUuid: uuid,
+    timestamp: new Date(),
+    toolUrl: new URL("/composer", SITE_URL).toString(),
+    lockContentHash: parsed.lockContentHash,
+  });
+  const blob = new Blob([JSON.stringify(bom, null, 2) + "\n"], { type: "application/vnd.cyclonedx+json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "sbom.cdx.json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 async function copyText(text: string) {
@@ -257,12 +280,23 @@ export function ComposerLockScanner() {
             <CardTitle>
               {state.result.advisoryCount === 0
                 ? "No known advisories for these locked versions"
-                : `${state.result.affectedCount} affected package${state.result.affectedCount === 1 ? "" : "s"} · ${state.result.advisoryCount} advisory${state.result.advisoryCount === 1 ? "" : "ies"}`}
+                : `${state.result.affectedCount} affected package${state.result.affectedCount === 1 ? "" : "s"} · ${state.result.advisoryCount} advisor${state.result.advisoryCount === 1 ? "y" : "ies"}`}
             </CardTitle>
           </CardHeader>
           <CardContent className="grid gap-4 text-sm">
-            <div className="no-print">
+            <div className="no-print flex flex-wrap items-center gap-2">
               <CopyMarkdownButton markdown={composerReportMarkdown(state.result, SITE_URL)} />
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => downloadSbom(state.parsed)}
+                data-testid="download-sbom"
+              >
+                Download SBOM (CycloneDX)
+              </Button>
+              <span className="text-xs text-muted-foreground">
+                CycloneDX 1.5 JSON of the {state.parsed.packages.length} locked packages, built in your browser.
+              </span>
             </div>
             <p className="text-muted-foreground">
               Checked {state.result.packageCount} package{state.result.packageCount === 1 ? "" : "s"} (

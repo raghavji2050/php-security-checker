@@ -158,3 +158,7 @@ Next new feature: Playwright (9/13). Do not rebuild the badge, homepage, Docker 
 ## 2026-11-24 — Dev dependency security: minimatch GHSA-g3hv-75wg-m249
 - Bumped transitive `typescript-eslint` / `@typescript-eslint/typescript-estree` 8.72.2 → 8.74.0 (lockfile only), which pulls `minimatch` 11.0.9 instead of the vulnerable 10.2.6 (advisory range >= 7.0.0, < 11.0.1, medium, ReDoS-style DoS via globparts amplification). Dev/lint-only dependency; no runtime change.
 - `npm audit`: 0 vulnerabilities. Lint, tsc, unit tests, build and local smoke (53/53) pass.
+
+## 2026-12-06 — CycloneDX SBOM export on /composer
+- New "Download SBOM (CycloneDX)" button on the composer.lock scanner report. It builds a CycloneDX 1.5 JSON (`sbom.cdx.json`) in the browser from the packages already parsed out of the pasted lock: one component per `name@version` with a `pkg:composer/...` purl, `packages-dev` marked `scope: excluded`, the lock's content-hash as a property. Nothing extra is uploaded.
+- `src/lib/sbom.ts` with unit tests (`src/lib/sbom.test.ts`). Spec: https://cyclonedx.org/docs/1.5/json/
