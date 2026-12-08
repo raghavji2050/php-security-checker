@@ -38,6 +38,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/audit", label: "Server audit summary" },
       { href: "/laravel", label: "Laravel" },
       { href: "/symfony", label: "Symfony" },
+      { href: "/yii2", label: "Yii2" },
       { href: "/wordpress", label: "WordPress core" },
       { href: "/headers", label: "Security headers" },
       { href: "/docker", label: "Docker / PHP" },

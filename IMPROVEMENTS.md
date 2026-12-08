@@ -158,3 +158,8 @@ Next new feature: Playwright (9/13). Do not rebuild the badge, homepage, Docker 
 ## 2026-11-24 — Dev dependency security: minimatch GHSA-g3hv-75wg-m249
 - Bumped transitive `typescript-eslint` / `@typescript-eslint/typescript-estree` 8.72.2 → 8.74.0 (lockfile only), which pulls `minimatch` 11.0.9 instead of the vulnerable 10.2.6 (advisory range >= 7.0.0, < 11.0.1, medium, ReDoS-style DoS via globparts amplification). Dev/lint-only dependency; no runtime change.
 - `npm audit`: 0 vulnerabilities. Lint, tsc, unit tests, build and local smoke (53/53) pass.
+
+## 2026-12-08 — Yii2 version checker (`/yii2`, `GET /api/yii2?v=`)
+- Completes the framework trio next to `/laravel` and `/symfony`. Enter a `yiisoft/yii2` version (two- or four-part, e.g. 2.0.49 or 2.0.12.1) and see where it sits against Packagist's published stable releases (`repo.packagist.org/p2/yiisoft/yii2.json`) plus matching Packagist security advisories, fixed-from versions, NVD links and the `composer update yiisoft/yii2 --with-dependencies` command.
+- No support end date is guessed (Yii2 has no machine-readable support table we use); unlisted versions say so instead of inventing data. Extensions and app code are out of scope and labelled.
+- `src/lib/yii2-releases.ts` + tests (normalisation, stable-only parsing, position, four-part advisory ranges); API validation test; nav, sitemap, llms.txt, OpenAPI and smoke updated. Lint, 360+ unit tests, build and local smoke (60/60) pass.
