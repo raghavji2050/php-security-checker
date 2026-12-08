@@ -21,6 +21,7 @@ const PAGES = [
   "/extensions",
   "/audit",
   "/laravel",
+  "/yii2",
   "/symfony",
   "/wordpress",
   "/headers",

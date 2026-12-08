@@ -181,6 +181,18 @@ export function buildOpenApiSpec() {
           },
         },
       },
+      "/api/yii2": {
+        get: {
+          operationId: "checkYii2Version",
+          summary: "Yii2 framework release position and Packagist advisories for one version",
+          parameters: [{ name: "v", in: "query", required: true, schema: { type: "string", example: "2.0.49" } }],
+          responses: {
+            "200": { description: "Latest stable yiisoft/yii2 release from Packagist, plus Packagist findings for yiisoft/yii2.", content: { "application/json": { schema: { type: "object" } } } },
+            "400": { description: "Missing or invalid version.", content: { "application/json": { schema: errorSchema } } },
+            "503": { description: "Both upstreams failed.", content: { "application/json": { schema: errorSchema } } },
+          },
+        },
+      },
       "/api/symfony": {
         get: {
           operationId: "checkSymfonyVersion",
