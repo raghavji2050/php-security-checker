@@ -121,3 +121,52 @@ Sources checked 8 Nov 2026 (IST). No code changed. Compared with the 1 Nov 2026 
 - **Embeddable "PHP support status" widget (small iframe/SVG for blogs and hosting docs)** — every embed is a backlink and a returning-visitor source, using php.net data only.
 - **Dynamic OG share images per /cve/{id} (severity, KEV/EPSS, fixed versions via next/og)** — CVE links look better on X/LinkedIn/Slack, so click-through goes up.
 - **Open data JSON at /data/php-cves.json (NVD-attributed, cached, with update time)** — devs and bloggers can use it and cite the site, which earns links.
+
+### 2026-12-04 — Evening update ideas
+- ~~**package.json `engines.node` checker (paste `">=18"`, see which Node.js lines it allows and flag EOL ones, from nodejs.org's official release schedule JSON)** — same idea as the PHP constraint checker, for the JS half of PHP + Next.js projects.~~ Done 2026-12-05 (`/node-engines`)
+- **composer.lock → CycloneDX SBOM export (built in the browser from the pasted lock file, nothing uploaded)** — teams get the SBOM file clients and compliance checks ask for, from data they already pasted.
+- ~~**Laravel `.env`/`APP_DEBUG` exposure self-check guide (commands to test only your own server, plus rotation steps from official Laravel docs)**~~ Done 2026-12-09 (`/laravel/env-check`) — answers a common, high-intent Laravel security search with safe, practical steps.
+
+## Queued (auto-approved)
+
+### 2026-12-05 — Evening update ideas
+- **`composer audit --format=json` output viewer (paste the JSON, get a prioritised table with severity, fixed version and the exact `composer update vendor/package` command)** — turns Composer's own audit output into a client-ready fix list, no new data source.
+- **package-lock.json scanner in the browser (OSV.dev free batch API, GitHub Advisory data, nothing uploaded except package@version pairs)** — covers the JS half of Laravel/Symfony projects, matching the composer.lock scanner.
+- **HowTo JSON-LD on copy-paste upgrade command blocks (`/check/{version}` results)** — upgrade steps become eligible for rich results and easier for AI answer engines to quote.
+
+## 2026-12-06 — Weekly market check
+
+**New / newly noticed competitors (first time in this file):**
+- **phpwarden** (open source, Apache-2.0, CLI + dashboard): v2.5 blog post on 16 Nov 2026 says it now covers composer.lock, the PHP engine, WordPress, own-code taint analysis, a live-site `probe` and an in-PHP `shield`, all ranked KEV → EPSS → CVSS. Composer shim `phpwarden/phpwarden` v1.0.4 published 23 Nov 2026. Figures (e.g. 54 KEV-listed PHP vulns out of ~19,500, as of 14 Nov) are the vendor's own claims, not verified by us: https://phpwarden.io/blog/phpwarden-2-5-whats-new , https://packagist.org/packages/phpwarden/phpwarden
+- **PHPCheck.net**: URL-in site checker (PHP version, HTTPS, headers, DNS/email; deep tests after domain-ownership proof) plus SEO guide pages, e.g. a 19 Nov 2026 release explainer updated 3 Dec 2026 that ranks for the November CVEs: https://phpcheck.net/en , https://phpcheck.net/en/guides/php-security-release-november-2026-php-fpm-cve-2026-129289
+- **phpnews.net/security**: plain-English advisory list with "update PHP to" per branch: https://phpnews.net/security
+- Smaller Composer dev tools: `iamariezflores/php-sec-check` v1.1.0 (18 Nov 2026, config + composer audit) https://packagist.org/packages/iamariezflores/php-sec-check ; `laramint/php-security-scanner` (AST static scanner + Packagist advisories + SARIF GitHub Action, last updated 28 Nov 2026) https://github.com/laramint/php-security-scanner
+
+**Existing competitors:** endoflife.date/php (last updated 22 Nov 2026) shows 8.6.0, 8.5.13, 8.4.28, 8.3.37, 8.2.36 as latest; PHP 8.2 security support and PHP 8.4 active support both end 31 Dec 2026: https://endoflife.date/php . No big product change found this week for CVEdetails, composer audit, Roave, Enlightn, Snyk or WPScan (light check only).
+
+**CVE and search trends:**
+- PHP 19 Nov 2026 security release (8.5.13 / 8.4.28 / 8.3.37 / 8.2.36; 8.6.0 GA the same day) is still the main PHP topic. Top items: CVE-2026-129289 PHP-FPM request smuggling (only with FastCGI connection reuse), CVE-2026-115560 session serializer mismatch, CVE-2026-126714 file sessions, CVE-2026-129496 timezone cache, CVE-2026-129474 (8.5 only). Source: php-src NEWS https://github.com/php/php-src/blob/PHP-8.5/NEWS . PHPCheck.net says no known attacks and none on CISA KEV as of 3 Dec 2026 (third-party claim, unverified by us).
+- No new PHP security release found for 29 Nov–6 Dec 2026. (A search summary claimed an "8.5.14 on 17 Dec", which is a future date, so we ignored it.)
+- Laravel: 4 Moderate advisories (CVSS 5.3) published 2 Dec 2026: three about the `distinct` rule (GHSA-w89r-9vfr-qfrm, GHSA-c7rh-m4h3-jw44, GHSA-jrc9-gpx2-4p3r DoS) and IP spoofing with trusted proxies `*` (GHSA-hr84-34m6-4g4j, 13.x only). Fixed in 12.75.0 / 13.45.0. These came after a 18–25 Nov batch (incl. High GHSA-8h64-cpq2-9h2g JSON-body DoS and GHSA-c25c-x5r7-2v5m numeric exponent DoS): https://github.com/laravel/framework/security/advisories
+- PHP 8.2 EOL on 31 Dec 2026 will be a search spike later this month.
+
+**Where we stand (shipped 29 Nov–5 Dec):** WordPress `$wpdb->prepare()` SQL-injection rule in `/code-scan` (29 Nov, #58) and `/node-engines` package.json engines.node checker (5 Dec). We are still a free, no-install, browser-based hub (version check, CVE explorer, lock scanner, per-CVE pages, Symfony/Node checkers, code-scan). The CLIs (phpwarden, laramint) go deeper on code. PHPCheck.net leads on URL-in checks and fast release explainers.
+
+**New ideas:**
+- **"PHP 8.2 EOL on 31 Dec 2026" countdown + migration page** (php.net dates, 8.2 → 8.3/8.4 upgrade commands, our `/composer/php-constraint` link): catches the year-end spike before competitors do.
+- **Laravel advisories tracker / `laravel/framework` version check** (GitHub advisories data, e.g. "is 12.74 affected? fixed in 12.75.0"): Laravel had about 10 advisories in 3 weeks, and no free version-in page covers this well. This merges the older queued Laravel checker idea.
+
+### 2026-12-06 — Evening update ideas
+- **Yii2 version checker (`/yii2`, Packagist security advisories for `yiisoft/yii2` + official GitHub releases)** — completes the framework trio next to Laravel and Symfony, and Yii2 is in Raghav's own stack.
+- **composer.json hardening snippet generator (`config.audit.abandoned`, `secure-http`, `audit.block-insecure` etc., only options from official getcomposer.org docs)** — one copy-paste block that makes `composer install` itself refuse risky packages.
+- **Dependabot / Renovate config generator for PHP + npm projects (composer + npm ecosystems, weekly schedule, security-only option)** — turns a one-time check into ongoing auto-fix PRs, a natural follow-up after the lock scanners.
+
+### 2026-12-07 — Evening update ideas
+- **PHP upgrade deprecations checklist (`/upgrade/8.2-to-8.3` etc., built only from the official php.net migration guides / php-src UPGRADING files)** — PHP 8.2 EOL on 31 Dec 2026 means many devs will search "what breaks when I upgrade", and this pairs with the version checker.
+- **Read-only MCP endpoint for the existing APIs (check version, CVE lookup, lock scan; same data and rate limits as /api/*)** — lets AI coding agents (Cursor, Claude, etc.) query the site directly, which helps AEO and gets the tool cited inside agent answers.
+- **GitHub Sponsors / "Support this tool" page (free GitHub Sponsors link, no paywall, no ads)** — a zero-cost first monetization step that keeps the tool fully free.
+
+### 2026-12-08 — Evening update ideas
+- **CodeIgniter 4 version checker (`/codeigniter`, Packagist releases + security advisories for `codeigniter4/framework`)** — another popular PHP framework next to Laravel, Symfony and Yii2, reusing the same checker pattern.
+- **Per-package advisory pages for popular PHP libraries (`/package/phpmailer/phpmailer`, `guzzlehttp/guzzle`, `monolog/monolog`, `twig/twig` etc., from Packagist advisories only)** — catches "<package> vulnerability" searches and links each to the composer.lock scanner.
+- **Livewire / Filament version check (Packagist advisories for `livewire/livewire` and `filament/filament`)** — the Laravel ecosystem packages most Laravel apps ship, so a quick "am I affected?" page fits Raghav's stack.

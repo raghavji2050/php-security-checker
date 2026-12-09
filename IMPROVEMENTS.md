@@ -158,3 +158,10 @@ Next new feature: Playwright (9/13). Do not rebuild the badge, homepage, Docker 
 ## 2026-11-24 — Dev dependency security: minimatch GHSA-g3hv-75wg-m249
 - Bumped transitive `typescript-eslint` / `@typescript-eslint/typescript-estree` 8.72.2 → 8.74.0 (lockfile only), which pulls `minimatch` 11.0.9 instead of the vulnerable 10.2.6 (advisory range >= 7.0.0, < 11.0.1, medium, ReDoS-style DoS via globparts amplification). Dev/lint-only dependency; no runtime change.
 - `npm audit`: 0 vulnerabilities. Lint, tsc, unit tests, build and local smoke (53/53) pass.
+
+## 2026-12-09 — Laravel .env / APP_DEBUG exposure self-check (`/laravel/env-check`, queued idea from 4 Dec)
+- New guide page for a common Laravel leak: the `.env` file being downloadable from the web, or `APP_DEBUG=true` left on in production. Copy-paste commands the user runs against their **own** site/server: `curl -i` for `/.env` (plus a loop over common copies such as `.env.backup`), `grep`/`php artisan about --only=environment`/`php artisan config:show app` for debug mode, and a `git ls-files` check that `.env` is not tracked. The site itself never requests the user's domain.
+- "Read the result": paste the curl output and a client-side parser (`src/lib/env-exposure.ts`, 10 unit tests) returns Exposed / Not served / Unclear from the last HTTP status and `.env`-style lines. It returns key **names** only and never echoes values.
+- Rotation section follows Laravel's encryption docs: save the old `APP_KEY`, `php artisan key:generate`, keep the old key in `APP_PREVIOUS_KEYS` until encrypted data is re-encrypted, rotate other secrets at each provider, reload cached config. Causes cite Laravel's deployment docs (document root = `public/`) and configuration docs (debug off in production, `.env` not in source control). FAQPage JSON-LD via the shared FAQ section.
+- Linked from `/laravel`; added to Tools nav, sitemap, llms.txt and smoke. Local: lint, tsc, 366 unit tests, build, smoke 59/59 and Playwright e2e 19/19 pass.
+

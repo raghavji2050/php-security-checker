@@ -217,3 +217,18 @@ test("/audit builds a print-friendly summary from php.ini", async ({ page }) => 
     "https://topmate.io/raghavji/2405744",
   );
 });
+
+test("/laravel/env-check guide reads pasted curl output", async ({ page }) => {
+  await page.goto("/laravel/env-check");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("exposure self-check");
+  await expect(page.getByTestId("env-check-command")).toContainText("YOUR-DOMAIN/.env");
+  await page
+    .getByTestId("env-check-input")
+    .fill("HTTP/2 200\ncontent-type: text/plain\n\nAPP_NAME=Laravel\nAPP_KEY=base64:REDACTED\nHTTP_STATUS:200");
+  await page.getByRole("button", { name: "Read the response" }).click();
+  await expect(page.getByTestId("env-check-result")).toHaveAttribute("data-verdict", "exposed");
+
+  await page.getByTestId("env-check-input").fill("HTTP/2 404\nHTTP_STATUS:404");
+  await page.getByRole("button", { name: "Read the response" }).click();
+  await expect(page.getByTestId("env-check-result")).toHaveAttribute("data-verdict", "not_served");
+});
