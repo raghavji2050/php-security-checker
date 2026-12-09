@@ -24,6 +24,7 @@ const checks = [
   { path: "/audit", status: 200, contains: "Server audit summary" },
   { path: "/extensions", status: 200, contains: "PHP extension checker" },
   { path: "/laravel", status: 200, contains: "Laravel checker" },
+  { path: "/laravel/env-check", status: 200, contains: "exposure self-check" },
   { path: "/symfony", status: 200, contains: "Symfony version checker" },
   { path: "/symfony/check/7.4.0", status: 200, contains: "Symfony 7.4.0 security check" },
   { path: "/wordpress", status: 200, contains: "WordPress core check" },

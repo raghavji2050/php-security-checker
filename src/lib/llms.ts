@@ -34,6 +34,7 @@ export function buildLlmsTxt(): string {
     `- [Server audit summary](${url("/audit")}): combine a PHP version check, php.ini audit and php -m module check into one print-friendly, prioritised report (also copyable as Markdown).`,
     `- [Extension checker](${url("/extensions")}): paste php -m. Bundled names come from the PHP manual. Confirmed matches are PHP runtime CVEs whose description mentions the extension. Outdated is not assessed.`,
     `- [Laravel checker](${url("/laravel")}): framework version against Laravel's release-note support table and Packagist advisories for laravel/framework. Env checklist stays in the browser.`,
+    `- [Laravel .env / APP_DEBUG exposure self-check](${url("/laravel/env-check")}): copy-paste curl and artisan commands to test your own server for a public .env or APP_DEBUG=true in production, plus APP_KEY rotation steps from Laravel's encryption docs. Pasted curl output is read in the browser.`,
     `- [Symfony checker](${url("/symfony")}): Symfony version against symfony.com release/EOL data and Packagist advisories for symfony/symfony. Server-rendered reports at /symfony/check/{version}.`,
     `- [WordPress core](${url("/wordpress")}): core version status from api.wordpress.org stable-check (latest, outdated, insecure). No plugin/theme coverage and no CVE list.`,
     `- [Security headers](${url("/headers")}): one public URL, response headers only, SSRF protections.`,

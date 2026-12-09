@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LaravelChecker } from "@/components/laravel-checker";
 import { SITE_URL } from "@/lib/site";
 
@@ -17,6 +18,10 @@ export default function LaravelPage() {
       <p className="mt-3 max-w-2xl text-muted-foreground">
         Enter the laravel/framework version you are running. Support windows are read from Laravel&apos;s release notes.
         Advisories are Packagist records. The env checklist never leaves this browser.
+      </p>
+      <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+        Want to know if <code>.env</code> is downloadable from the web? See the{" "}
+        <Link className="underline" href="/laravel/env-check">Laravel .env / APP_DEBUG exposure self-check</Link>.
       </p>
       <LaravelChecker />
     </main>
