@@ -17,6 +17,7 @@ const PAGES = [
   "/changes",
   "/composer",
   "/composer/php-constraint",
+  "/package-lock",
   "/php-ini",
   "/extensions",
   "/audit",

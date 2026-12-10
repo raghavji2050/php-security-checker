@@ -169,6 +169,50 @@ export function buildOpenApiSpec() {
           },
         },
       },
+      "/api/npm-advisories": {
+        post: {
+          operationId: "npmAdvisories",
+          summary: "Check locked npm package versions against OSV.dev advisories",
+          description:
+            "Send only name@version pairs (map or list). Do not upload a raw package-lock.json. Advisories come only from api.osv.dev (which includes GitHub Security Advisories for npm).",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["packages"],
+                  properties: {
+                    packages: {
+                      oneOf: [
+                        { type: "object", additionalProperties: { type: "string" } },
+                        {
+                          type: "array",
+                          items: {
+                            type: "object",
+                            required: ["name", "version"],
+                            properties: {
+                              name: { type: "string" },
+                              version: { type: "string" },
+                              isDev: { type: "boolean" },
+                            },
+                          },
+                        },
+                      ],
+                    },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            "200": { description: "Audit result with matching OSV.dev advisories only.", content: { "application/json": { schema: { type: "object" } } } },
+            "400": { description: "Invalid body.", content: { "application/json": { schema: errorSchema } } },
+            "429": { description: "Rate limited.", content: { "application/json": { schema: errorSchema } } },
+            "503": { description: "OSV.dev unavailable.", content: { "application/json": { schema: errorSchema } } },
+          },
+        },
+      },
       "/api/laravel": {
         get: {
           operationId: "checkLaravelVersion",

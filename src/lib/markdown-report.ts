@@ -1,4 +1,5 @@
 import type { ComposerAuditResult } from "@/lib/composer-types";
+import type { NpmAuditResult } from "@/lib/osv-npm";
 import type { SymfonyCheck } from "@/lib/symfony-support";
 import type { CheckResult } from "@/lib/types";
 
@@ -90,5 +91,30 @@ export function symfonyReportMarkdown(r: SymfonyCheck, siteUrl: string): string 
     lines.push("", "```sh", r.upgradeCommand, "```", "");
   }
   lines.push(`Full report: ${base}/symfony/check/${r.version}`);
+  return lines.join("\n");
+}
+
+/** package-lock.json audit as Markdown. Advisory rows come from OSV.dev only. */
+export function npmReportMarkdown(result: NpmAuditResult, siteUrl: string): string {
+  const base = siteUrl.replace(/\/$/, "");
+  const lines = [
+    "## package-lock.json security check",
+    "",
+    `Checked ${result.packageCount} npm package version${result.packageCount === 1 ? "" : "s"} against OSV.dev: ${result.affectedCount} affected, ${result.advisoryCount} advisor${result.advisoryCount === 1 ? "y" : "ies"}.`,
+    "",
+  ];
+  if (result.findings.length === 0) {
+    lines.push("No known advisories for these locked versions.");
+  } else {
+    lines.push("| Package | Installed | Advisory | Severity | Fixed in |", "| --- | --- | --- | --- | --- |");
+    for (const f of result.findings) {
+      const advisory = f.cve ? `[${f.cve}](${f.cveUrl ?? f.osvUrl})` : `[${mdCell(f.advisoryId)}](${f.osvUrl})`;
+      lines.push(
+        `| ${mdCell(f.packageName)} | ${mdCell(f.installedVersion)} | ${advisory} | ${mdCell(f.severity)} | ${mdCell(f.fixedVersions.join(", "))} |`,
+      );
+    }
+    if (result.updateCommands.length > 0) lines.push("", "```sh", ...result.updateCommands, "```");
+  }
+  lines.push("", `Checked ${result.checkedAt}${result.stale ? " (cached OSV.dev data)" : ""} with ${base}/package-lock`);
   return lines.join("\n");
 }

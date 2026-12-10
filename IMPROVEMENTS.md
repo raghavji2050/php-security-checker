@@ -158,3 +158,10 @@ Next new feature: Playwright (9/13). Do not rebuild the badge, homepage, Docker 
 ## 2026-11-24 — Dev dependency security: minimatch GHSA-g3hv-75wg-m249
 - Bumped transitive `typescript-eslint` / `@typescript-eslint/typescript-estree` 8.72.2 → 8.74.0 (lockfile only), which pulls `minimatch` 11.0.9 instead of the vulnerable 10.2.6 (advisory range >= 7.0.0, < 11.0.1, medium, ReDoS-style DoS via globparts amplification). Dev/lint-only dependency; no runtime change.
 - `npm audit`: 0 vulnerabilities. Lint, tsc, unit tests, build and local smoke (53/53) pass.
+
+## 2026-12-10 — package-lock.json scanner (`/package-lock`, queued idea from 5 Dec)
+- New `/package-lock` page: paste or upload a `package-lock.json` (lockfileVersion 1, 2 or 3) or `npm-shrinkwrap.json`. The file is parsed in the browser by `src/lib/package-lock.ts`; only the npm name@version list (with a dev flag) is sent to the new `POST /api/npm-advisories`, which checks it against OSV.dev (`/v1/querybatch`, then `/v1/vulns/{id}` for details). OSV.dev includes the GitHub Advisory Database for npm. Raw lock files sent to the API are rejected.
+- Results: affected packages ranked by severity (OSV `database_specific.severity`), advisory title, OSV / GHSA / CVE links, fixed versions listed by OSV for that npm package, and copy-paste `npm install pkg@fixed` commands (one per package, the highest fixed version among its findings). Copy as Markdown. Duplicate GHSA/alias ids are merged; withdrawn advisories are dropped. Nothing is invented: if details cannot load, the row shows only the id and link.
+- Handles scoped packages, nested `node_modules/a/node_modules/b`, npm aliases (uses the real package `name`), dev flags; skips the root project, workspace folders, `link: true` entries and git/file sources. A pasted composer.lock gets a pointer to `/composer`.
+- Limits: max 5 MB lock file, max 1500 packages, 10 API requests per 5 minutes per address; OSV responses cached for 1 hour with stale fallback.
+- Added to Tools nav, sitemap, llms.txt, OpenAPI and smoke. Tests: parser (5), OSV mapping (4), API route (4), one Playwright test with a mocked API response so CI does not call OSV.dev.
