@@ -217,3 +217,57 @@ test("/audit builds a print-friendly summary from php.ini", async ({ page }) => 
     "https://topmate.io/raghavji/2405744",
   );
 });
+
+test("/package-lock scans a pasted package-lock.json against mocked OSV results", async ({ page }) => {
+  await page.route("**/api/npm-advisories", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        checkedAt: "2026-12-10T00:00:00.000Z",
+        packageCount: 2,
+        affectedCount: 1,
+        advisoryCount: 1,
+        findings: [
+          {
+            packageName: "lodash",
+            installedVersion: "4.17.20",
+            isDev: false,
+            advisoryId: "GHSA-35jh-r3h4-6jhm",
+            title: "Command Injection in lodash",
+            osvUrl: "https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm",
+            cve: "CVE-2021-23337",
+            cveUrl: "https://nvd.nist.gov/vuln/detail/CVE-2021-23337",
+            ghsaUrl: "https://github.com/advisories/GHSA-35jh-r3h4-6jhm",
+            severity: "high",
+            fixedVersions: ["4.17.21"],
+            updateCommand: "npm install lodash@4.17.21",
+            detailsMissing: false,
+          },
+        ],
+        updateCommands: ["npm install lodash@4.17.21"],
+        stale: false,
+        detailsIncomplete: false,
+        source: "osv",
+      }),
+    });
+  });
+
+  await page.goto("/package-lock");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("package-lock.json scanner");
+  await page.getByLabel("package-lock.json JSON").fill(
+    JSON.stringify({
+      lockfileVersion: 3,
+      packages: { "": { name: "app" }, "node_modules/lodash": { version: "4.17.20" }, "node_modules/express": { version: "4.18.2" } },
+    }),
+  );
+  await page.getByRole("button", { name: "Scan lock file" }).click();
+  const report = page.getByTestId("npm-lock-report");
+  await expect(report).toContainText("1 affected package · 1 advisory");
+  await expect(report.getByTestId("npm-finding")).toContainText("npm install lodash@4.17.21");
+  await expect(report.getByRole("link", { name: "CVE-2021-23337" })).toBeVisible();
+
+  await page.getByLabel("package-lock.json JSON").fill('{"packages":[{"name":"a/b","version":"1.0.0"}]}');
+  await page.getByRole("button", { name: "Scan lock file" }).click();
+  await expect(page.getByTestId("npm-scan-error")).toContainText("composer.lock");
+});

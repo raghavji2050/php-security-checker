@@ -33,6 +33,7 @@ export const NAV_GROUPS: NavGroup[] = [
     links: [
       { href: "/composer", label: "composer.lock" },
       { href: "/composer/php-constraint", label: "require.php constraint" },
+      { href: "/package-lock", label: "package-lock.json" },
       { href: "/php-ini", label: "php.ini audit" },
       { href: "/extensions", label: "Extensions" },
       { href: "/audit", label: "Server audit summary" },
