@@ -7,7 +7,9 @@ import { CopyMarkdownButton } from "@/components/copy-markdown-button";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { jsonLdString } from "@/lib/faq";
 import { formatStampWithZone } from "@/lib/format";
+import { upgradeHowToJsonLd } from "@/lib/howto-jsonld";
 import { versionReportMarkdown } from "@/lib/markdown-report";
 import { buildVersionReport, REPORT_NOTE } from "@/lib/report";
 import { SITE_URL } from "@/lib/site";
@@ -217,6 +219,11 @@ export function ResultsDashboard({ result }: { result: CheckResult }) {
         </CardContent>
       </Card>
 
+      <script
+        type="application/ld+json"
+        data-testid="howto-jsonld"
+        dangerouslySetInnerHTML={{ __html: jsonLdString(upgradeHowToJsonLd(result)) }}
+      />
       <Card className="min-w-0 overflow-hidden">
         <CardHeader>
           <CardTitle>Upgrade commands</CardTitle>
