@@ -9,6 +9,7 @@ One small improvement per day. Each entry lists the area so topics rotate and no
 | 2026-10-25 | UX / SEO | Raghav's 7 improvements: short shared footer note (full disclaimer on About), `/vulnerabilities` CVE list with search + severity filter, `/how-it-works` explainer with server-rendered source/outage FAQ, homepage H1 + tagline, input hint and friendly format error, shareable `/?v=` links with Copy link + Download JSON, loading/error/Retry states and "Data last updated", per-page titles/descriptions, sitemap + robots, mobile overflow fix. | improve/2026-10-25-ux |
 | 2026-10-26 | Accessibility / SEO | Priority (a): `/how-it-works` Matching, RCE and Status colors sections are now plain server-rendered sections with headings and an in-page anchor nav (readable without JavaScript, all text in the HTML). Removed the unused accordion component and `@radix-ui/react-accordion`. | improve/2026-10-26 |
 | 2026-10-27 | SEO | Priority (b): server-rendered result pages at `/check/[version]` (e.g. `/check/8.1.12`) with the full report in the HTML, a unique title, meta description and canonical URL per version, cached for hours via `use cache`. Sitemap now lists `/check/` pages for the latest patch of every PHP branch (php.net data, refreshed daily). Invalid versions get a not-found page with noindex. | improve/2026-10-27 |
+| 2026-12-11 | SEO / AEO | HowTo JSON-LD on the "Upgrade commands" card of `/check/{version}` (queued idea from 5 Dec). Steps mirror the visible copy-paste blocks from `upgradeCommands()`; name uses the report's recommended release (else branch latest, else minimum fix). New `src/lib/howto-jsonld.ts` + 4 unit tests; uses existing `jsonLdString` escaper. `scripts/smoke.mjs` untouched. | #69 |
 
 ## Production plan (7 days, started 2026-10-28)
 
@@ -158,8 +159,3 @@ Next new feature: Playwright (9/13). Do not rebuild the badge, homepage, Docker 
 ## 2026-11-24 — Dev dependency security: minimatch GHSA-g3hv-75wg-m249
 - Bumped transitive `typescript-eslint` / `@typescript-eslint/typescript-estree` 8.72.2 → 8.74.0 (lockfile only), which pulls `minimatch` 11.0.9 instead of the vulnerable 10.2.6 (advisory range >= 7.0.0, < 11.0.1, medium, ReDoS-style DoS via globparts amplification). Dev/lint-only dependency; no runtime change.
 - `npm audit`: 0 vulnerabilities. Lint, tsc, unit tests, build and local smoke (53/53) pass.
-
-## 2026-12-11 — HowTo JSON-LD on upgrade command blocks (`/check/{version}`, queued idea from 5 Dec)
-- `/check/{version}` now emits schema.org `HowTo` JSON-LD for the existing "Upgrade commands" card. Steps (`HowToStep`, in order) are exactly the copy-paste blocks the page shows, from `upgradeCommands()`: confirm with `php -v`, minimum verified fix note, Homebrew, Docker, ondrej/php PPA, Composer platform. Name: "How to upgrade PHP x to PHP y" using the report's recommended release (else branch latest, else minimum fix); if no target is known, it only says "How to check the installed PHP version". No new data, no new claims about fixes.
-- Goes through the existing `jsonLdString` escaper. New `src/lib/howto-jsonld.ts` with 4 unit tests. `scripts/smoke.mjs` untouched to avoid clashing with the open PRs.
-- Independent of open PR #60 (breadcrumbs): `git merge-tree` with #60 is clean.
