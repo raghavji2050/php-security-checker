@@ -9,7 +9,9 @@ import { ResultsDashboard } from "@/components/results-dashboard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { checkVersion } from "@/lib/check";
 import { DataUnavailableError } from "@/lib/dataset";
+import { jsonLdString } from "@/lib/faq";
 import { badgeSnippets } from "@/lib/github-action";
+import { upgradeHowToJsonLd } from "@/lib/howto-jsonld";
 import { versionFaq } from "@/lib/page-faq";
 import { SITE_URL } from "@/lib/site";
 import type { CheckResult } from "@/lib/types";
@@ -108,6 +110,11 @@ async function Report({ params }: Params) {
             check, not a full application audit.
             {loaded.result.recommendedVersion ? ` Recommended upgrade: PHP ${loaded.result.recommendedVersion}.` : ""}
           </p>
+          <script
+            type="application/ld+json"
+            data-testid="howto-jsonld"
+            dangerouslySetInnerHTML={{ __html: jsonLdString(upgradeHowToJsonLd(loaded.result)) }}
+          />
           <div className="mt-8">
             <ResultsDashboard result={loaded.result} />
           </div>
